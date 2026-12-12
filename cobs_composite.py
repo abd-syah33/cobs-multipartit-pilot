@@ -5,7 +5,8 @@
 #   m_r    jumlah edge relasi r
 #   e_c^r  edge relasi r di dalam komunitas c
 #   A_c^r, B_c^r  jumlah derajat (di relasi r) simpul sisi A / sisi B yg ada di komunitas c
-#   w_r = 1/jumlah relasi, gamma = 1
+#   w_r = m_r / m (porsi edge relasi r, bobot asli Liu dkk. 2014), gamma = 1
+#   (dulu w_r = 1/jumlah relasi; di graf sintetis bobot rata kalah krn relasi kecil dapat bobot terlalu besar)
 # tiap relasi pakai modularitas bipartit Barber, lalu dijumlah (composite, Liu dkk. 2014)
 # optimasi pakai Louvain biasa, gain-nya diganti rumus di atas
 import collections, random, time
@@ -35,16 +36,16 @@ def composite_modularity(G, komunitas, gamma=1.0):
         A[r, cid[a]] += 1
         B[r, cid[b]] += 1
     Q = 0
+    mtot = sum(m.values())
     for r in R:
         q = sum(e[r, c] - gamma * A[r, c] * B[r, c] / m[r] for c in range(len(komunitas))) / m[r]
-        Q += q / len(R)
+        Q += q * m[r] / mtot
     return Q
 
 
 def composite_louvain(G, gamma=1.0, seed=0):
     tipe = nx.get_node_attributes(G, "tipe")
     R = relasi(G, tipe); ri = {r: i for i, r in enumerate(R)}; nR = len(R)
-    w = np.ones(nR) / nR
     m = np.zeros(nR)
     nodes = list(G); idx = {u: i for i, u in enumerate(nodes)}
     # derajat per relasi, sisi A dan sisi B
@@ -56,6 +57,7 @@ def composite_louvain(G, gamma=1.0, seed=0):
         a, b = (u, v) if tipe[u] == r[0] else (v, u)
         As[idx[a], k] += 1; Bs[idx[b], k] += 1
         adj[idx[u]][idx[v]][k] += 1; adj[idx[v]][idx[u]][k] += 1
+    w = m / m.sum()          # bobot relasi = porsi edge-nya
     coef = w / m
     anggota = [[u] for u in nodes]
     rng = random.Random(seed)

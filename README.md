@@ -62,31 +62,33 @@ Parameter COBS sama utk keduanya: Adamic-Adar, theta_sim 0,30, theta_overlap 0,1
 Q = sum_r w_r (1/m_r) sum_c [ e_c^r - gamma A_c^r B_c^r / m_r ]
 ```
 
-r = relasi (obat-target, target-kanker), tiap relasi pakai modularitas bipartit Barber (2007), dijumlah seperti composite modularity Liu dkk. (2014). w_r = 1/2, gamma = 1. Dioptimasi dg Louvain, 5 seed, ambil Q tertinggi.
+r = relasi (obat-target, target-kanker), tiap relasi pakai modularitas bipartit Barber (2007), dijumlah seperti composite modularity Liu dkk. (2014). w_r = m_r/m (porsi edge relasi r, bobot asli Liu dkk.), gamma = 1. Dioptimasi dg Louvain, 5 seed, ambil Q tertinggi.
+
+Versi awal pakai w_r = 1/2. Di graf sintetis bobot rata itu kalah dari Newman-Louvain di 20 dari 20 seed (relasi target-kanker cuma 22% edge tapi dapat setengah bobot), jadi diganti. Di draf dataset hasilnya hampir sama (kanker tetap tersebar).
 
 ## Hasil (hasil/perbandingan.csv)
 
 | | COBS asli | COBS + composite |
 |---|---|---|
-| komunitas awal | 131 | 49 |
-| Q Newman awal | 0,579 | 0,540 |
-| Q composite awal | 0,561 | 0,610 |
+| komunitas awal | 131 | 41 |
+| Q Newman awal | 0,579 | 0,536 |
+| Q composite awal | 0,463 | 0,519 |
 | komunitas yg berisi kanker | 4 | 9 |
 | maks kanker per komunitas | 8 | 3 |
-| komunitas terbesar | 2.859 | 1.315 |
-| simpul batas | 1.770 | 2.066 |
+| komunitas terbesar | 2.859 | 1.357 |
+| simpul batas | 1.770 | 2.060 |
 | simpul overlap | 1 | 1 |
-| Shen modularity | 0,580 | 0,525 |
-| internal edge density | 0,442 | 0,119 |
-| conductance | 0,189 | 0,194 |
-| normalized cut | 0,191 | 0,202 |
-| waktu langkah 1 | 62 s | 9 s |
+| Shen modularity | 0,580 | 0,521 |
+| internal edge density | 0,442 | 0,108 |
+| conductance | 0,189 | 0,188 |
+| normalized cut | 0,191 | 0,198 |
+| waktu langkah 1 | 62 s | 14 s |
 
 Greedy menaruh 8 kanker di satu komunitas (145 obat, 2.706 target). Composite memisahkan: 8 kanker di komunitas sendiri-sendiri, 3 (glioblastoma, hati, ovarium) masih satu komunitas.
 
 Catatan:
 - Shen modularity & Q Newman pakai null model yg tidak membedakan tipe simpul, jadi condong ke greedy. Q composite condong ke composite.
-- Internal edge density greedy tinggi krn banyak komunitas kecil (38 komunitas ukuran <= 3, median 8; composite median 56).
+- Internal edge density greedy tinggi krn banyak komunitas kecil (38 komunitas ukuran <= 3, median 8; composite median 60).
 - Langkah overlap hampir tidak menambah apa2: cuma 1 simpul overlap di masing2 (CUDC-101 di COBS asli, kanker ovarium di composite). Ini masalah sendiri, belum dibahas di sini.
 - Hasil composite tergantung gamma. gamma = 1 di sini; gamma lebih kecil -> komunitas lebih besar & kanker menumpuk lagi, gamma lebih besar -> lebih terpisah tapi komunitas makin banyak/kecil. Belum ada aturan pemilihan gamma.
 
@@ -96,10 +98,10 @@ Langkah 2-5 jalan semua, tapi hampir tidak ada yg lolos ambang:
 
 | | COBS asli | COBS + composite |
 |---|---|---|
-| simpul batas | 1.770 | 2.066 |
-| pasangan (simpul, komunitas kandidat) | 3.834 | 8.078 |
-| median similarity | 0,008 | 0,009 |
-| persentil 99 | 0,055 | 0,091 |
+| simpul batas | 1.770 | 2.060 |
+| pasangan (simpul, komunitas kandidat) | 3.834 | 7.986 |
+| median similarity | 0,008 | 0,014 |
+| persentil 99 | 0,055 | 0,095 |
 | lolos >= 0,30 | 1 | 2 |
 | merge | 0 | 0 |
 
@@ -134,15 +136,15 @@ Dengan ground truth (ONMI di simpul berlabel; NMI & purity dari partisi awal):
 | | ONMI | **0,666** | 0,366 |
 | | NMI / purity | **0,840 / 1,000** | 0,451 / 0,889 |
 | tripartit sintetis (rata2 5 seed) | komunitas | 5,6 | 6,0 |
-| | ONMI | 0,564 | **0,634** |
-| | NMI / purity | 0,665 / 0,813 | **0,698 / 0,869** |
-| DBLP | komunitas | 23 | 14 |
-| | ONMI | **0,348** | 0,288 |
-| | NMI / purity | 0,568 / 0,895 | 0,562 / 0,911 |
-| | komunitas berisi konferensi / maks konferensi per komunitas | 12 / 4 | 14 / 3 |
-| IMDB | komunitas | 71 | 85 |
+| | ONMI | 0,564 | **0,780** |
+| | NMI / purity | 0,665 / 0,813 | **0,830 / 0,935** |
+| DBLP | komunitas | 23 | 24 |
+| | ONMI | **0,348** | 0,314 |
+| | NMI / purity | **0,568 / 0,895** | 0,542 / 0,884 |
+| | komunitas berisi konferensi / maks konferensi per komunitas | 12 / 4 | 12 / 3 |
+| IMDB | komunitas | 71 | 61 |
 | | ONMI | 0,000 | 0,000 |
-| | NMI / purity | 0,027 / 0,469 | 0,042 / 0,519 |
+| | NMI / purity | 0,027 / 0,469 | 0,025 / 0,487 |
 
 Tanpa ground truth (cuma modularitas; Q composite = Barber utk graf bipartit):
 
@@ -155,9 +157,9 @@ Tanpa ground truth (cuma modularitas; Q composite = Barber utk graf bipartit):
 
 Catatan:
 - Southern women: composite kalah, gamma = 1 memecah jadi 4, merge COBS menggabung jadi 3 tapi tetap di bawah greedy.
-- Tripartit sintetis: composite lebih baik di 4 dari 5 seed.
-- DBLP: hampir setara. NMI sama, ONMI greedy lebih tinggi, purity composite sedikit lebih tinggi. Mirip draf dataset: composite menyebar simpul tipe kecil (konferensi) ke lebih banyak komunitas (maks 3 vs 4 per komunitas).
-- IMDB: dua2nya hampir tidak cocok dg genre (purity 0,47-0,52, padahal tebak genre terbanyak saja sudah 0,37). Genre bukan komunitas yg terbentuk dari sutradara/aktor, jadi IMDB kurang cocok jadi ground truth. ONMI 0 krn komunitasnya banyak (71-85) dan kecil.
-- Tanpa ground truth: Q composite sama atau sedikit lebih tinggi (termasuk Q Newman), tapi ini cuma kualitas struktur, bukan benar/salah.
-- Overlap: di semua graf langkah overlap hampir tidak menambah apa2 (0-10 simpul), di sintetis 0 dari 65 simpul overlap tertanam. Jadi masalah overlap bukan cuma di draf dataset.
+- Tripartit sintetis: composite lebih tinggi dari COBS asli, tapi sebagian besar krn Louvain, bukan krn null model. Newman + Louvain hasilnya setara (ONMI 0,785 vs 0,782, 20 seed, beda tidak signifikan).
+- DBLP: greedy masih paling tinggi (ONMI 0,348 vs 0,314). Composite menyebar simpul tipe kecil (konferensi): maks 3 vs 4 per komunitas, mirip di draf dataset.
+- IMDB: dua2nya hampir tidak cocok dg genre (purity 0,47-0,49, padahal tebak genre terbanyak saja sudah 0,37). Genre bukan komunitas yg terbentuk dari sutradara/aktor, jadi IMDB kurang cocok jadi ground truth. ONMI 0 krn komunitasnya banyak (61-71) dan kecil.
+- Tanpa ground truth: Q composite sama atau sedikit lebih tinggi (termasuk Q Newman), tapi ini cuma kualitas struktur, bukan benar/salah. Newman + Louvain juga dapat Q setinggi itu, jadi kenaikannya krn Louvain.
+- Overlap: di semua graf langkah overlap hampir tidak menambah apa2 (0-10 simpul), di sintetis 0 dari rata2 65 simpul overlap tertanam. Jadi masalah overlap bukan cuma di draf dataset.
 - Omega tidak dihitung di DBLP & IMDB, fungsi cdlib-nya kehabisan RAM (2 GB).
